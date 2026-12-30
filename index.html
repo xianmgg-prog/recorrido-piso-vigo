@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Recorrido 3D: piso en Sanjurjo Badía, Vigo</title>
+<meta name="claude:search" content="Recorrido 3D de un piso de 79 m² en Sanjurjo Badía (Teis, Vigo). Se camina por las habitaciones, se quitan y ponen muebles reales de IKEA con su medida y precio, y se comparte la selección con un enlace. Visita virtual, amueblador, home staging.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Camina por el piso, quita y pon muebles reales y mira cómo quedan.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--azul:#1c3f86;--azul2:#143069;--tinta:#152033;--gris:#5a6577;--papel:#fff;--linea:#dfe4ec;--fresno:#f0dfc4;--p:372px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#cfdbe4;color:var(--tinta);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow:hidden}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #f2b544;outline-offset:2px}
+#vista{position:fixed;inset:0 var(--p) 0 0}
+#vista canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#vista canvas.arrastra{cursor:grabbing}
+#cab{position:absolute;left:16px;top:16px;background:var(--azul);color:#fff;padding:12px 16px 13px;border-radius:4px;max-width:min(330px,calc(100% - 32px))}
+#cab h1{font-size:20px;line-height:1.15;margin:0;font-weight:700}
+#cab p{margin:4px 0 0;font-size:14px;color:#d5e0f6}
+#estancias{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:12px 16px 16px;scrollbar-width:none}
+#estancias button,.pill{flex:none;background:var(--papel);min-height:44px;padding:0 15px;border-radius:4px;font-weight:600;font-size:15px;box-shadow:0 1px 3px #1520332e}
+#estancias button[aria-current=true]{background:var(--azul);color:#fff}
+#modos{position:absolute;right:16px;top:16px;max-width:calc(100% - 340px);display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill[aria-pressed=true]{background:var(--azul);color:#fff}
+#ayuda{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:#152033e6;color:#fff;padding:9px 15px;border-radius:4px;font-size:15px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none;transition:opacity .4s}
+#etq{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#etq button{position:absolute;left:0;top:0;pointer-events:auto;background:#fffffff2;border-radius:3px;padding:3px 8px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px #15203340}
+#etq button::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:12px;background:#fff}
+#ficha{position:absolute;left:16px;bottom:88px;width:min(300px,calc(100% - 32px));background:var(--papel);border-radius:4px;padding:16px;box-shadow:0 8px 30px #15203340}
+#ficha.der{left:auto;right:16px}
+#ficha h2{margin:0;font-size:22px;line-height:1.1}
+#ficha .t{color:var(--gris);margin:2px 0 10px}
+#ficha .n{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#ficha .n b{font-size:24px}
+#ficha .n span{font-size:14px;color:var(--gris);text-align:right}
+#ficha .b{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#ficha .b>*{min-height:44px;padding:0 13px;border-radius:4px;border:1px solid var(--linea);font-weight:600;font-size:15px;display:inline-flex;align-items:center;text-decoration:none}
+#ficha .b .q{background:var(--azul);color:#fff;border-color:var(--azul)}
+#ficha small{display:block;margin-top:10px;font-size:13px;color:var(--gris)}
+#x{position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:22px;line-height:1}
+#panel{position:fixed;right:0;top:0;bottom:0;width:var(--p);background:var(--papel);display:flex;flex-direction:column}
+#total{background:var(--fresno);padding:16px 18px 14px}
+#total h2{font-size:16px;margin:0;font-weight:600}
+#total output{display:block;font-size:38px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+#total p{margin:2px 0 0;font-size:14px;color:#4d4230}
+#total .b{display:flex;gap:6px;margin-top:12px}
+#total .b button{flex:1;background:#fff;min-height:44px;border-radius:4px;font-weight:600;font-size:15px}
+#total .b button:last-child{background:var(--azul);color:#fff}
+#lista{overflow-y:auto;flex:1;padding:0 18px 18px;overscroll-behavior:contain}
+#lista h3{font-size:17px;margin:20px 0 4px;color:var(--azul)}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto 52px;gap:10px;align-items:center;border-bottom:1px solid var(--linea);min-height:62px}
+.m>button:first-child{text-align:left;padding:8px 0}
+.m strong{display:block;font-size:15.5px;line-height:1.2}
+.m em{font-style:normal;font-size:13.5px;color:var(--gris);display:block;line-height:1.3}
+.m .e{font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.m.no strong,.m.no .e{color:var(--gris);font-weight:500}
+.s{width:52px;height:44px;position:relative}
+.s::before{content:"";position:absolute;left:2px;top:8px;width:48px;height:28px;border-radius:14px;background:#aeb7c4;transition:background .15s}
+.s::after{content:"";position:absolute;left:5px;top:11px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.s[aria-checked=true]::before{background:var(--azul)}
+.s[aria-checked=true]::after{transform:translateX(20px)}
+.alt{font-size:13px;color:var(--gris);padding:8px 0 0}
+#pie{font-size:13px;color:var(--gris);margin-top:20px}
+#pie a{color:var(--azul)}
+#carga{position:fixed;inset:0;background:var(--azul);color:#fff;display:grid;align-content:end;padding:clamp(20px,6vw,64px);z-index:9;transition:opacity .5s}
+#carga strong{font-size:clamp(32px,6vw,52px);line-height:1.05;max-width:14em}
+#carga p{max-width:36em;color:#d5e0f6;font-size:17px}
+#carga i{display:block;height:6px;background:#ffffff33;margin-top:14px}
+#carga i b{display:block;height:100%;width:0;background:var(--fresno)}
+#tirador{display:none}
+[hidden]{display:none!important}
+@media(max-width:820px){
+ :root{--p:0px}
+ #vista{inset:0 0 104px 0}
+ #panel{top:auto;width:100%;height:104px;transition:height .25s}
+ #panel.abre{height:min(72vh,72dvh)}
+ #total{padding:10px 16px;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;min-height:104px;align-content:center}
+ #total h2{font-size:14px}#total output{font-size:28px;grid-row:2}#total p{grid-row:3;font-size:13px}
+ #tirador{display:block;grid-column:2;grid-row:1/4;background:var(--azul);color:#fff;min-height:48px;padding:0 18px;border-radius:4px;font-weight:700}
+ #total .b{grid-column:1/-1;display:none}#panel.abre #total .b{display:flex}
+ #cab{left:10px;top:10px;padding:9px 12px;max-width:52%}#cab h1{font-size:16px}#cab p{font-size:13px}
+ #modos{right:10px;top:10px;max-width:none;flex-direction:column;align-items:stretch}
+ #estancias{padding:10px}#ayuda{bottom:70px}#ficha,#ficha.der{left:10px;right:auto;bottom:70px;width:calc(100% - 20px)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="vista">
+  <div id="etq"></div>
+  <header id="cab"><h1>Piso en Sanjurjo Badía, Vigo</h1><p>79 m², 2 habitaciones, 188.000 €. Ref. 1784</p></header>
+  <div id="modos">
+    <button class="pill" id="b-planta" aria-pressed="false">Ver planta</button>
+    <button class="pill" id="b-visita" aria-pressed="false">Visita guiada</button>
+    <button class="pill" id="b-etq" aria-pressed="true">Nombres</button>
+  </div>
+  <div id="ayuda" role="status"></div>
+  <section id="ficha" hidden aria-live="polite"></section>
+  <nav id="estancias" aria-label="Estancias"></nav>
+</main>
+<aside id="panel" aria-label="Muebles">
+  <div id="total">
+    <h2>Muebles puestos</h2><output id="suma">0 €</output><p id="cuenta"></p>
+    <button id="tirador" aria-expanded="false">Muebles</button>
+    <div class="b"><button id="b-todo">Vaciar el piso</button><button id="b-enlace">Copiar enlace</button></div>
+  </div>
+  <div id="lista"></div>
+</aside>
+<div id="carga"><div><strong>Entra, camina y amuebla el piso</strong><p id="cargando">Preparando el recorrido…</p><i><b id="barra"></b></i></div></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
